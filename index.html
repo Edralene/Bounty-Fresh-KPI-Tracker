@@ -531,6 +531,170 @@
       .profile{display:none}
       .chart-wrap{height:220px}
     }
+
+    /* Responsive layout refinement: desktop, tablet, and mobile */
+    .table-wrap{
+      width:100%;
+      -webkit-overflow-scrolling:touch;
+      overscroll-behavior-x:contain;
+      padding-bottom:4px;
+    }
+    .table-wrap::-webkit-scrollbar{height:8px}
+    .table-wrap::-webkit-scrollbar-thumb{background:#e7c1c2;border-radius:999px}
+    .table-wrap::-webkit-scrollbar-track{background:#fff2f2;border-radius:999px}
+    .panel-head{flex-wrap:wrap}
+    .panel-actions{max-width:100%}
+    .panel-actions .search{flex:1 1 190px}
+    .panel-actions .filter{flex:0 1 190px}
+    .quick-actions .btn{white-space:nowrap}
+    .modal-box{width:min(780px,calc(100vw - 28px))}
+    .form-grid > *{min-width:0}
+
+    /* Wide desktop */
+    @media (min-width:1281px){
+      .topbar{
+        display:grid;
+        grid-template-columns:minmax(205px,.8fr) minmax(470px,1.35fr) minmax(180px,.7fr);
+      }
+      nav{justify-content:center}
+      .right-tools{justify-content:flex-end}
+      .main{grid-template-columns:minmax(0,1.35fr) minmax(320px,.85fr)}
+      .grid-left,.grid-right{min-width:0}
+      .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .quick-actions{max-width:560px}
+    }
+
+    /* Standard laptop / tablet landscape */
+    @media (min-width:761px) and (max-width:1280px){
+      .app{margin:18px auto;padding:0 16px 30px}
+      .topbar{flex-wrap:wrap}
+      .brand{flex:1}
+      nav{order:3;width:100%;justify-content:center;overflow-x:auto}
+      .right-tools{margin-left:auto}
+      .main{grid-template-columns:1fr}
+      .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .analytics{grid-template-columns:minmax(0,1.2fr) minmax(270px,.8fr)}
+      .donut-wrap{grid-template-columns:145px 1fr}
+      .grid-right{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+      .grid-right .panel{height:100%}
+      .grid-right .panel:last-child{grid-column:1/-1}
+      .goalPreview{grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
+
+    /* Mobile / tablet portrait */
+    @media (max-width:760px){
+      body{min-width:320px}
+      .app{margin:0;padding:0;max-width:none}
+      .shell{border-radius:0;min-height:100dvh}
+      .topbar{
+        position:sticky;
+        top:0;
+        padding:13px 14px 11px;
+        gap:11px;
+      }
+      .brand{min-width:0;width:100%}
+      .brand b{font-size:14px}
+      .brand span{font-size:11px}
+      .logo{width:34px;height:34px;border-radius:12px}
+      nav{
+        order:3;
+        width:calc(100% + 4px);
+        margin:0 -2px;
+        padding:4px;
+        justify-content:flex-start;
+        scrollbar-width:none;
+      }
+      nav::-webkit-scrollbar{display:none}
+      nav button{padding:9px 13px;font-size:12px}
+      .right-tools{
+        width:100%;
+        justify-content:flex-start;
+        gap:7px;
+      }
+      .icon-btn{width:37px;height:37px;border-radius:13px}
+      .right-tools .profile{display:flex;min-width:0;flex:1}
+      .profile div:last-child{min-width:0;overflow:hidden}
+      .profile b,.profile small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .main{padding:14px;gap:14px}
+      .page-head{gap:14px;margin:0}
+      h1{font-size:clamp(31px,10vw,42px)}
+      .subtitle{font-size:13px;line-height:1.45}
+      .quick-actions{
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        width:100%;
+        gap:8px;
+      }
+      .quick-actions .btn{
+        justify-content:center;
+        padding:11px 8px;
+        font-size:12px;
+        min-width:0;
+      }
+      .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+      .card{min-height:112px;padding:14px}
+      .card .label{font-size:10px;line-height:1.35}
+      .card .value{font-size:27px;margin-top:6px}
+      .trend{font-size:10px;padding:4px 6px;margin-top:7px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .panel{padding:15px;border-radius:18px}
+      .panel h2{font-size:16px}
+      .panel-head{align-items:flex-start;margin-bottom:12px}
+      .panel-actions{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+      .panel-actions .search,.panel-actions .filter{width:100%;min-width:0;padding:9px 10px;font-size:12px}
+      .analytics{grid-template-columns:1fr;gap:11px}
+      .chart-wrap{height:210px}
+      .donut-wrap{grid-template-columns:120px minmax(0,1fr);min-height:0;gap:8px}
+      .donut{width:112px;height:112px}
+      .donut:before{width:78px;height:78px}
+      .donut b{font-size:21px}
+      .legend{gap:6px}
+      .legend-row{padding:8px;font-size:11px}
+      .table-wrap{margin:0 -3px;padding:0 3px 7px}
+      table{min-width:1160px;border-spacing:0 7px}
+      th{font-size:10px;padding:0 8px}
+      td{font-size:12px;padding:10px 8px}
+      .lead-card{grid-template-columns:48px minmax(0,1fr) auto;padding:10px;gap:10px}
+      .rank{width:44px;height:44px;border-radius:14px;font-size:18px}
+      .score{font-size:18px}
+      .reminder{padding:11px;align-items:flex-start}
+      .goals{gap:8px}
+      .goal{padding:11px}
+      .goal h3{font-size:13px}
+      .settings-grid{grid-template-columns:1fr}
+      .setting-card{padding:13px}
+      .modal{padding:10px}
+      .modal-box{border-radius:20px;padding:16px;max-height:calc(100dvh - 20px)}
+      .modal h2{font-size:19px}
+      .form-grid{grid-template-columns:1fr;gap:10px}
+      label{font-size:11px}
+      input,select,textarea{padding:11px}
+      .form-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      .form-actions .btn{justify-content:center}
+    }
+
+    /* Small phones */
+    @media (max-width:390px){
+      .topbar{padding-left:12px;padding-right:12px}
+      .main{padding:12px}
+      .cards{grid-template-columns:1fr}
+      .quick-actions{grid-template-columns:1fr}
+      .right-tools{flex-wrap:wrap}
+      .right-tools .profile{flex-basis:100%}
+      .panel-actions{grid-template-columns:1fr}
+      .donut-wrap{grid-template-columns:1fr}
+      .donut{margin:0 auto}
+      .legend{grid-template-columns:1fr 1fr}
+      .legend-row{font-size:10px}
+      .form-actions{grid-template-columns:1fr}
+    }
+
+    /* Landscape phones */
+    @media (max-height:560px) and (orientation:landscape){
+      .topbar{position:static}
+      .shell{min-height:0}
+      .modal-box{max-height:94dvh}
+    }
+
     @media print{
       body{background:white}
       .topbar,.quick-actions,.panel-actions,.action-cell,.modal{display:none!important}
