@@ -532,92 +532,101 @@
       .chart-wrap{height:220px}
     }
 
-    /* Responsive layout refinement: desktop, tablet, and mobile */
+    /* Desktop + mobile fit fix */
+    html,body{
+      width:100%;
+      max-width:100%;
+      overflow-x:hidden;
+    }
+    .app,.shell,.main,.page-head,.grid-left,.grid-right,.tab-content,
+    .panel,.card,.panel-head,.panel-actions,.quick-actions,.analytics,.donut-wrap{
+      min-width:0;
+      max-width:100%;
+    }
+    .app{width:100%;max-width:1440px}
+    .shell{width:100%}
+    .main{
+      width:100%;
+      grid-template-columns:minmax(0,1fr) minmax(285px,330px);
+    }
+    .main > *{min-width:0}
+    .page-head{grid-template-columns:minmax(0,1fr) auto}
+    .grid-left,.grid-right{min-width:0}
+    .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .quick-actions{max-width:560px}
+    .quick-actions .btn{white-space:nowrap}
+    .panel-head{flex-wrap:wrap}
+    .panel-actions{max-width:100%}
+    .panel-actions .search{flex:1 1 190px;min-width:0}
+    .panel-actions .filter{flex:0 1 190px;min-width:0}
     .table-wrap{
       width:100%;
+      max-width:100%;
+      overflow-x:auto;
       -webkit-overflow-scrolling:touch;
       overscroll-behavior-x:contain;
-      padding-bottom:4px;
+      padding-bottom:6px;
     }
     .table-wrap::-webkit-scrollbar{height:8px}
     .table-wrap::-webkit-scrollbar-thumb{background:#e7c1c2;border-radius:999px}
     .table-wrap::-webkit-scrollbar-track{background:#fff2f2;border-radius:999px}
-    .panel-head{flex-wrap:wrap}
-    .panel-actions{max-width:100%}
-    .panel-actions .search{flex:1 1 190px}
-    .panel-actions .filter{flex:0 1 190px}
-    .quick-actions .btn{white-space:nowrap}
+    .mobile-kpi-list{display:none}
     .modal-box{width:min(780px,calc(100vw - 28px))}
     .form-grid > *{min-width:0}
 
-    /* Wide desktop */
-    @media (min-width:1281px){
-      .topbar{
-        display:grid;
-        grid-template-columns:minmax(205px,.8fr) minmax(470px,1.35fr) minmax(180px,.7fr);
-      }
-      nav{justify-content:center}
-      .right-tools{justify-content:flex-end}
-      .main{grid-template-columns:minmax(0,1.35fr) minmax(320px,.85fr)}
-      .grid-left,.grid-right{min-width:0}
-      .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
-      .quick-actions{max-width:560px}
-    }
-
-    /* Standard laptop / tablet landscape */
-    @media (min-width:761px) and (max-width:1280px){
+    /* Smaller laptops: no squeezed right sidebar */
+    @media (max-width:1220px){
       .app{margin:18px auto;padding:0 16px 30px}
       .topbar{flex-wrap:wrap}
-      .brand{flex:1}
+      .brand{flex:1;min-width:0}
       nav{order:3;width:100%;justify-content:center;overflow-x:auto}
       .right-tools{margin-left:auto}
-      .main{grid-template-columns:1fr}
+      .main{grid-template-columns:minmax(0,1fr)}
       .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
-      .analytics{grid-template-columns:minmax(0,1.2fr) minmax(270px,.8fr)}
-      .donut-wrap{grid-template-columns:145px 1fr}
-      .grid-right{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+      .grid-right{
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        align-items:start;
+      }
       .grid-right .panel{height:100%}
       .grid-right .panel:last-child{grid-column:1/-1}
       .goalPreview{grid-template-columns:repeat(3,minmax(0,1fr))}
     }
 
-    /* Mobile / tablet portrait */
-    @media (max-width:760px){
-      body{min-width:320px}
+    /* Phone and narrow tablet */
+    @media (max-width:900px){
       .app{margin:0;padding:0;max-width:none}
       .shell{border-radius:0;min-height:100dvh}
       .topbar{
         position:sticky;
         top:0;
-        padding:13px 14px 11px;
-        gap:11px;
+        padding:12px;
+        gap:10px;
+        align-items:center;
       }
-      .brand{min-width:0;width:100%}
+      .brand{width:auto;flex:1;gap:9px}
       .brand b{font-size:14px}
-      .brand span{font-size:11px}
+      .brand span{
+        max-width:190px;
+        white-space:nowrap;
+        overflow:hidden;
+        text-overflow:ellipsis;
+      }
       .logo{width:34px;height:34px;border-radius:12px}
+      .right-tools{width:auto;margin-left:0;gap:6px}
+      .right-tools .profile{display:none}
+      .icon-btn{width:36px;height:36px;border-radius:12px}
       nav{
         order:3;
-        width:calc(100% + 4px);
-        margin:0 -2px;
-        padding:4px;
+        width:100%;
         justify-content:flex-start;
+        overflow-x:auto;
         scrollbar-width:none;
       }
       nav::-webkit-scrollbar{display:none}
-      nav button{padding:9px 13px;font-size:12px}
-      .right-tools{
-        width:100%;
-        justify-content:flex-start;
-        gap:7px;
-      }
-      .icon-btn{width:37px;height:37px;border-radius:13px}
-      .right-tools .profile{display:flex;min-width:0;flex:1}
-      .profile div:last-child{min-width:0;overflow:hidden}
-      .profile b,.profile small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .main{padding:14px;gap:14px}
-      .page-head{gap:14px;margin:0}
-      h1{font-size:clamp(31px,10vw,42px)}
+      nav button{padding:9px 13px;font-size:12px;white-space:nowrap}
+      .main{padding:12px;gap:12px}
+      .page-head{grid-template-columns:1fr;gap:12px;margin:0}
+      h1{font-size:clamp(32px,10vw,44px)}
       .subtitle{font-size:13px;line-height:1.45}
       .quick-actions{
         display:grid;
@@ -630,29 +639,104 @@
         padding:11px 8px;
         font-size:12px;
         min-width:0;
+        white-space:normal;
+        text-align:center;
       }
       .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-      .card{min-height:112px;padding:14px}
-      .card .label{font-size:10px;line-height:1.35}
+      .card{min-height:108px;padding:14px}
+      .card .label{font-size:10px;line-height:1.25}
       .card .value{font-size:27px;margin-top:6px}
-      .trend{font-size:10px;padding:4px 6px;margin-top:7px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .trend{font-size:10px;padding:4px 6px;margin-top:7px}
       .panel{padding:15px;border-radius:18px}
       .panel h2{font-size:16px}
       .panel-head{align-items:flex-start;margin-bottom:12px}
-      .panel-actions{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:7px}
-      .panel-actions .search,.panel-actions .filter{width:100%;min-width:0;padding:9px 10px;font-size:12px}
-      .analytics{grid-template-columns:1fr;gap:11px}
-      .chart-wrap{height:210px}
-      .donut-wrap{grid-template-columns:120px minmax(0,1fr);min-height:0;gap:8px}
+      .panel-actions{
+        width:100%;
+        display:grid;
+        grid-template-columns:1fr;
+        gap:7px;
+      }
+      .panel-actions .search,.panel-actions .filter{
+        width:100%;
+        min-width:0;
+        padding:10px;
+        font-size:12px;
+      }
+      .analytics{grid-template-columns:1fr;gap:12px}
+      .chart-wrap{height:210px;overflow:hidden}
+      .donut-wrap{grid-template-columns:118px minmax(0,1fr);min-height:0;gap:9px}
       .donut{width:112px;height:112px}
       .donut:before{width:78px;height:78px}
       .donut b{font-size:21px}
       .legend{gap:6px}
       .legend-row{padding:8px;font-size:11px}
-      .table-wrap{margin:0 -3px;padding:0 3px 7px}
-      table{min-width:1160px;border-spacing:0 7px}
-      th{font-size:10px;padding:0 8px}
-      td{font-size:12px;padding:10px 8px}
+      .grid-right{grid-template-columns:1fr;gap:12px}
+      .grid-right .panel:last-child{grid-column:auto}
+      .goalPreview{grid-template-columns:1fr}
+      .table-wrap{overflow:visible;margin:0;padding:0}
+      .table-wrap table{display:none}
+      .mobile-kpi-list{display:grid;gap:10px}
+      .mobile-kpi-card{
+        background:#fffafa;
+        border:1px solid #f0e1e1;
+        border-radius:16px;
+        padding:13px;
+      }
+      .mobile-kpi-top{
+        display:flex;
+        justify-content:space-between;
+        gap:10px;
+        align-items:flex-start;
+      }
+      .mobile-kpi-title{font-size:14px;line-height:1.28;font-weight:900}
+      .mobile-kpi-period{display:block;color:#8a6b6b;font-size:11px;margin-top:3px}
+      .mobile-kpi-meta{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:8px;
+        margin-top:12px;
+      }
+      .mobile-kpi-meta div{
+        padding:8px 9px;
+        background:white;
+        border:1px solid #f3e8e8;
+        border-radius:11px;
+      }
+      .mobile-kpi-meta span{
+        display:block;
+        color:#8a6b6b;
+        font-size:9px;
+        font-weight:900;
+        text-transform:uppercase;
+        letter-spacing:.06em;
+      }
+      .mobile-kpi-meta b{
+        display:block;
+        margin-top:3px;
+        font-size:12px;
+        line-height:1.25;
+      }
+      .mobile-kpi-progress{
+        display:flex;
+        gap:8px;
+        align-items:center;
+        margin-top:11px;
+      }
+      .mobile-kpi-progress .progress{flex:1;min-width:0}
+      .mobile-kpi-actions{
+        display:flex;
+        justify-content:flex-end;
+        gap:7px;
+        margin-top:12px;
+      }
+      .mobile-kpi-actions button{
+        border:1px solid var(--line);
+        background:white;
+        border-radius:10px;
+        padding:7px 10px;
+        font-size:12px;
+        font-weight:900;
+      }
       .lead-card{grid-template-columns:48px minmax(0,1fr) auto;padding:10px;gap:10px}
       .rank{width:44px;height:44px;border-radius:14px;font-size:18px}
       .score{font-size:18px}
@@ -672,23 +756,17 @@
       .form-actions .btn{justify-content:center}
     }
 
-    /* Small phones */
-    @media (max-width:390px){
-      .topbar{padding-left:12px;padding-right:12px}
-      .main{padding:12px}
+    @media (max-width:430px){
+      .brand span{max-width:145px}
       .cards{grid-template-columns:1fr}
       .quick-actions{grid-template-columns:1fr}
-      .right-tools{flex-wrap:wrap}
-      .right-tools .profile{flex-basis:100%}
-      .panel-actions{grid-template-columns:1fr}
       .donut-wrap{grid-template-columns:1fr}
       .donut{margin:0 auto}
       .legend{grid-template-columns:1fr 1fr}
       .legend-row{font-size:10px}
-      .form-actions{grid-template-columns:1fr}
+      .mobile-kpi-meta{grid-template-columns:1fr 1fr}
     }
 
-    /* Landscape phones */
     @media (max-height:560px) and (orientation:landscape){
       .topbar{position:static}
       .shell{min-height:0}
@@ -741,11 +819,6 @@
           <div class="quick-actions">
             <button class="btn primary" onclick="openModal()">＋ Add Creative KPI</button>
             <button class="btn" onclick="openGoalModal()">◎ Add Goal</button>
-            <button class="btn" onclick="exportJSON()">Backup JSON</button>
-            <label class="btn" style="cursor:pointer">
-              Import JSON
-              <input type="file" accept="application/json" style="display:none" onchange="importJSON(event)">
-            </label>
           </div>
         </section>
 
@@ -897,10 +970,9 @@
                 <input id="ownerName" placeholder="Your name" style="margin-top:12px" oninput="saveSettings()">
               </div>
               <div class="setting-card">
-                <h3>Data Backup</h3>
-                <p>Use Backup JSON para madala mo yung data sa ibang phone or PC. Import JSON mo lang ulit.</p>
+                <h3>Data Storage</h3>
+                <p>Automatic na nase-save ang KPI records sa browser na gamit mo ngayon.</p>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-                  <button class="btn" onclick="exportJSON()">Backup JSON</button>
                   <button class="btn danger" onclick="resetData()">Reset Data</button>
                 </div>
               </div>
@@ -910,7 +982,7 @@
               </div>
               <div class="setting-card">
                 <h3>Storage</h3>
-                <p>This works offline and saves using localStorage ng browser. Kapag ibang device, use Backup/Import JSON.</p>
+                <p>This works offline and saves using localStorage ng browser on the current device.</p>
               </div>
             </div>
           </section>
@@ -1206,7 +1278,41 @@
           </tr>
         `;
       }).join("");
+      const mobileCards = list.map(k=>{
+        const p = pct(k);
+        const st = statusOf(p);
+        const target = `${k.unit === "₱" ? "₱" : ""}${moneyFormat(k.target)} ${k.unit !== "₱" ? (k.unit||"") : ""}`;
+        const actual = `${k.unit === "₱" ? "₱" : ""}${moneyFormat(k.actual)} ${k.unit !== "₱" ? (k.unit||"") : ""}`;
+        const timeRatio = Number(k.estimatedHours)
+          ? Math.round((Number(k.hoursSpent || 0) / Number(k.estimatedHours)) * 100) + "%"
+          : "—";
+        return `
+          <article class="mobile-kpi-card">
+            <div class="mobile-kpi-top">
+              <div>
+                <div class="mobile-kpi-title">${escapeHTML(k.title)}</div>
+                <span class="mobile-kpi-period">${escapeHTML(k.period || "")} • ${escapeHTML(k.workstream || "")}</span>
+              </div>
+              <span class="status ${st.cls}">${st.text}</span>
+            </div>
+            <div class="mobile-kpi-meta">
+              <div><span>Owner</span><b>${escapeHTML(k.owner)}</b></div>
+              <div><span>Actual / Target</span><b>${actual} / ${target}</b></div>
+              <div><span>Hours Spent</span><b>${k.hoursSpent ? formatHours(k.hoursSpent) : "—"}</b></div>
+              <div><span>Time vs Est.</span><b>${timeRatio}</b></div>
+            </div>
+            <div class="mobile-kpi-progress">
+              <div class="progress"><div class="bar ${st.bar}" style="width:${Math.min(p,120)}%"></div></div>
+              <b>${p}%</b>
+            </div>
+            <div class="mobile-kpi-actions">
+              <button onclick="editKPI('${k.id}')">Edit</button>
+              <button onclick="deleteKPI('${k.id}')">Delete</button>
+            </div>
+          </article>`;
+      }).join("");
       return `
+        <div class="mobile-kpi-list">${mobileCards}</div>
         <table>
           <thead><tr>
             <th>KPI / Task</th><th>Owner</th><th>Workstream</th><th>Target</th><th>Actual</th><th>Est. Hrs</th><th>Hours Spent</th><th>Time vs Est.</th><th>Progress</th><th>Status</th><th>Due</th><th>Action</th>
@@ -1399,31 +1505,6 @@
       });
       const csv = [headers,...rows].map(row=>row.map(v=>`"${String(v ?? "").replaceAll('"','""')}"`).join(",")).join("\n");
       downloadBlob(csv, "kpi-report.csv", "text/csv");
-    }
-    function exportJSON(){
-      const payload = {kpis, goals, settings, exportedAt:new Date().toISOString()};
-      downloadBlob(JSON.stringify(payload,null,2), "kpi-manager-backup.json", "application/json");
-    }
-    function importJSON(event){
-      const file = event.target.files[0];
-      if(!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try{
-          const data = JSON.parse(reader.result);
-          if(Array.isArray(data.kpis)) kpis = normalizeKPIs(data.kpis);
-          if(Array.isArray(data.goals)) goals = data.goals;
-          if(data.settings) settings = data.settings;
-          saveStore();
-          localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-          renderAll();
-          alert("Imported successfully!");
-        }catch(err){
-          alert("Invalid JSON file.");
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = "";
     }
     function downloadBlob(content, filename, type){
       const blob = new Blob([content], {type});
