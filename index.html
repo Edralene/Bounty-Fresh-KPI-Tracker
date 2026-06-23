@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KPI Management Dashboard</title>
+  <style>
+    :root{
+      --bg:#fff5f5;
+      --panel:#ffffff;
+      --panel2:#fff8f8;
+      --text:#2a1717;
+      --muted:#8a6b6b;
+      --line:#f1d9d9;
+      --green:#c9151b;
+      --green2:#ee353b;
+      --yellow:#f1b53b;
+      --red:#d93a3f;
+      --blue:#4f8df7;
+      --shadow:0 24px 70px rgba(122,18,18,.14);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(201,21,27,.16), transparent 28%),
+        linear-gradient(135deg,#fff0f0,#fff8f8);
+      color:var(--text);
+      min-height:100vh;
+    }
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    .app{
+      max-width:1380px;
+      margin:28px auto;
+      padding:0 18px 36px;
+    }
+    .shell{
+      background:rgba(255,255,255,.72);
+      border:1px solid rgba(255,255,255,.7);
+      border-radius:32px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      backdrop-filter: blur(14px);
+    }
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:18px 24px;
+      border-bottom:1px solid var(--line);
+      background:rgba(255,255,255,.65);
+      gap:16px;
+      position:sticky;
+      top:0;
+      z-index:10;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:210px;
+    }
+    .logo{
+      width:36px;height:36px;border-radius:13px;
+      background:linear-gradient(135deg,var(--green),#ee353b);
+      color:white;
+      display:grid;
+      place-items:center;
+      font-weight:900;
+      letter-spacing:-.05em;
+      box-shadow:0 10px 20px rgba(201,21,27,.25);
+    }
+    .brand b{font-size:15px}
+    .brand span{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+    nav{
+      display:flex;
+      gap:6px;
+      background:#fff3f3;
+      padding:5px;
+      border-radius:999px;
+      border:1px solid var(--line);
+    }
+    nav button{
+      border:0;
+      background:transparent;
+      padding:9px 17px;
+      border-radius:999px;
+      color:#526258;
+      font-weight:700;
+      font-size:13px;
+    }
+    nav button.active{
+      background:var(--green);
+      color:white;
+      box-shadow:0 10px 22px rgba(201,21,27,.22);
+    }
+    .right-tools{
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    .icon-btn{
+      width:39px;height:39px;border-radius:15px;border:1px solid var(--line);
+      background:white;
+      color:#4c2323;
+      display:grid;
+      place-items:center;
+      font-weight:900;
+    }
+    .profile{
+      display:flex;align-items:center;gap:10px;
+      padding:6px 9px 6px 6px;
+      border-radius:999px;
+      background:white;
+      border:1px solid var(--line);
+    }
+    .avatar{
+      width:32px;height:32px;border-radius:50%;
+      background:linear-gradient(135deg,#f5d3b6,#ca7f55);
+      display:grid;place-items:center;font-weight:900;color:#5b2c13;
+    }
+    .profile small{display:block;color:var(--muted);font-size:11px;margin-top:-1px}
+    .main{
+      display:grid;
+      grid-template-columns: 1.35fr .85fr;
+      gap:18px;
+      padding:20px;
+    }
+    .page-head{
+      grid-column:1/-1;
+      display:grid;
+      grid-template-columns: 1fr auto;
+      gap:18px;
+      align-items:center;
+      margin-bottom:-2px;
+    }
+    h1{
+      margin:0;
+      font-size:clamp(30px,4vw,54px);
+      line-height:.95;
+      letter-spacing:-.06em;
+      font-weight:850;
+    }
+    .subtitle{
+      color:var(--muted);
+      margin:10px 0 0;
+      font-size:14px;
+    }
+    .quick-actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      justify-content:flex-end;
+    }
+    .btn{
+      border:0;
+      border-radius:16px;
+      padding:12px 15px;
+      font-weight:850;
+      background:#fff0f0;
+      color:#8c171b;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+    .btn.primary{
+      background:var(--green);
+      color:white;
+      box-shadow:0 14px 28px rgba(201,21,27,.25);
+    }
+    .btn.danger{background:#fff0f0;color:#aa2f2f}
+    .btn.small{padding:8px 10px;border-radius:12px;font-size:12px}
+    .grid-left,.grid-right{
+      display:grid;
+      gap:16px;
+      align-content:start;
+    }
+    .cards{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+      gap:14px;
+    }
+    .card,.panel{
+      background:rgba(255,255,255,.86);
+      border:1px solid rgba(223,233,227,.92);
+      border-radius:var(--radius);
+      box-shadow:0 14px 35px rgba(26,51,38,.06);
+    }
+    .card{
+      padding:17px;
+      min-height:126px;
+      position:relative;
+      overflow:hidden;
+    }
+    .card:after{
+      content:"";
+      width:95px;height:95px;
+      border-radius:50%;
+      position:absolute;
+      right:-30px;bottom:-36px;
+      background:rgba(201,21,27,.08);
+    }
+    .card .label{
+      color:var(--muted);
+      font-size:12px;
+      font-weight:800;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+    }
+    .card .value{
+      font-size:32px;
+      font-weight:900;
+      letter-spacing:-.04em;
+      margin-top:8px;
+    }
+    .trend{
+      display:inline-flex;
+      gap:5px;
+      align-items:center;
+      margin-top:9px;
+      color:var(--green);
+      background:#ffe9ea;
+      font-size:12px;
+      font-weight:850;
+      padding:5px 8px;
+      border-radius:999px;
+    }
+    .panel{padding:18px}
+    .panel-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom:14px;
+    }
+    .panel h2{
+      margin:0;
+      font-size:17px;
+      letter-spacing:-.02em;
+    }
+    .panel-actions{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .search,.filter{
+      border:1px solid var(--line);
+      background:#fffafa;
+      border-radius:13px;
+      padding:9px 11px;
+      color:#532a2a;
+      outline:none;
+      min-width:150px;
+    }
+    .analytics{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:15px;
+    }
+    .chart-wrap{
+      height:260px;
+      position:relative;
+    }
+    svg{display:block;width:100%;height:100%}
+    .donut-wrap{
+      display:grid;
+      grid-template-columns:160px 1fr;
+      gap:8px;
+      align-items:center;
+      min-height:220px;
+    }
+    .donut{
+      --p:70;
+      width:150px;height:150px;border-radius:50%;
+      background:conic-gradient(var(--green) calc(var(--p)*1%), #f6e8e8 0);
+      display:grid;
+      place-items:center;
+      margin:auto;
+      position:relative;
+    }
+    .donut:before{
+      content:"";
+      width:105px;height:105px;
+      border-radius:50%;
+      background:white;
+      position:absolute;
+    }
+    .donut b{
+      position:relative;
+      font-size:26px;
+      letter-spacing:-.04em;
+    }
+    .legend{
+      display:grid;
+      gap:9px;
+      font-size:13px;
+      color:var(--muted);
+    }
+    .legend-row{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:9px 10px;background:#fffafa;border-radius:13px;
+    }
+    .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px;background:var(--green)}
+    .dot.yellow{background:var(--yellow)}
+    .dot.red{background:var(--red)}
+    .table-wrap{overflow:auto}
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0 9px;
+      min-width:820px;
+    }
+    th{
+      text-align:left;
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:var(--muted);
+      padding:0 10px;
+    }
+    td{
+      background:#fffafa;
+      padding:12px 10px;
+      font-size:13px;
+      vertical-align:middle;
+      border-top:1px solid #ecf2ee;
+      border-bottom:1px solid #ecf2ee;
+    }
+    tr td:first-child{border-radius:15px 0 0 15px;border-left:1px solid #ecf2ee}
+    tr td:last-child{border-radius:0 15px 15px 0;border-right:1px solid #ecf2ee}
+    .person{
+      display:flex;align-items:center;gap:9px;font-weight:850;
+    }
+    .mini-avatar{
+      width:30px;height:30px;border-radius:50%;
+      background:linear-gradient(135deg,#fff0f0,#f0c3c5);
+      display:grid;place-items:center;font-size:12px;font-weight:900;color:#265544;
+      flex:0 0 auto;
+    }
+    .progress{
+      height:9px;border-radius:999px;background:#e7eee9;overflow:hidden;min-width:110px;
+    }
+    .bar{height:100%;border-radius:999px;background:var(--green);width:0%}
+    .bar.yellow{background:var(--yellow)}
+    .bar.red{background:var(--red)}
+    .status{
+      padding:6px 9px;border-radius:999px;font-size:11px;font-weight:900;display:inline-block;
+    }
+    .status.good{background:#ffe9ea;color:#b1191e}
+    .status.watch{background:#fff6dc;color:#976600}
+    .status.bad{background:#ffe9e9;color:#b63434}
+    .action-cell{white-space:nowrap}
+    .action-cell button{
+      border:1px solid var(--line);
+      background:white;
+      border-radius:10px;
+      padding:6px 8px;
+      margin-right:4px;
+      font-weight:900;
+    }
+    .lead-card{
+      display:grid;
+      grid-template-columns:64px 1fr auto;
+      gap:13px;
+      align-items:center;
+      padding:13px;
+      background:#fffafa;
+      border:1px solid #ecf2ee;
+      border-radius:18px;
+      margin-bottom:10px;
+    }
+    .rank{
+      width:54px;height:54px;border-radius:18px;
+      background:linear-gradient(135deg,#ffe9ea,#fff);
+      display:grid;place-items:center;
+      color:var(--green);
+      font-weight:950;
+      font-size:22px;
+    }
+    .lead-card b{font-size:14px}
+    .lead-card span{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+    .score{
+      font-weight:950;
+      color:var(--green);
+      font-size:20px;
+      letter-spacing:-.04em;
+      text-align:right;
+    }
+    .reminder{
+      padding:12px 13px;
+      background:#fffafa;
+      border:1px solid #ecf2ee;
+      border-radius:16px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+      margin-bottom:9px;
+    }
+    .reminder b{font-size:13px}
+    .reminder span{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+    .pill{
+      border-radius:999px;
+      padding:6px 9px;
+      background:#fff1f1;
+      color:#8f1f22;
+      font-size:11px;
+      font-weight:900;
+      white-space:nowrap;
+    }
+    .goals{
+      display:grid;
+      gap:10px;
+    }
+    .goal{
+      background:#fffafa;
+      border:1px solid #ecf2ee;
+      border-radius:17px;
+      padding:13px;
+    }
+    .goal-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:9px}
+    .goal h3{margin:0;font-size:14px}
+    .goal small{color:var(--muted)}
+    .hidden{display:none !important}
+    .tab-content{display:none}
+    .tab-content.active{display:contents}
+    .modal{
+      position:fixed;
+      inset:0;
+      background:rgba(74,16,16,.38);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      z-index:99;
+    }
+    .modal.show{display:flex}
+    .modal-box{
+      width:min(780px,100%);
+      background:white;
+      border-radius:28px;
+      padding:20px;
+      box-shadow:0 40px 90px rgba(108,26,26,.28);
+      max-height:92vh;
+      overflow:auto;
+    }
+    .modal-head{
+      display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;
+    }
+    .modal h2{margin:0;font-size:22px;letter-spacing:-.04em}
+    .close{
+      border:0;background:#fff2f2;border-radius:14px;width:40px;height:40px;font-size:20px;font-weight:900;
+    }
+    .form-grid{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:12px;
+    }
+    label{
+      display:grid;
+      gap:6px;
+      color:#5e3131;
+      font-size:12px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.07em;
+    }
+    input,select,textarea{
+      width:100%;
+      border:1px solid var(--line);
+      background:#fffafa;
+      border-radius:14px;
+      padding:12px 12px;
+      color:#3d1f1f;
+      outline:none;
+      text-transform:none;
+      letter-spacing:0;
+      font-weight:650;
+    }
+    textarea{min-height:90px;resize:vertical;grid-column:1/-1}
+    .form-actions{
+      margin-top:16px;
+      display:flex;
+      gap:10px;
+      justify-content:flex-end;
+      flex-wrap:wrap;
+    }
+    .empty{
+      padding:28px;
+      text-align:center;
+      color:var(--muted);
+      background:#fffafa;
+      border:1px dashed #e6c6c6;
+      border-radius:18px;
+    }
+    .settings-grid{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:14px;
+    }
+    .setting-card{
+      background:#fffafa;
+      border:1px solid #ecf2ee;
+      border-radius:18px;
+      padding:15px;
+    }
+    .setting-card h3{margin:0 0 8px;font-size:15px}
+    .setting-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+    @media (max-width:1120px){
+      .main{grid-template-columns:1fr}
+      .cards{grid-template-columns:repeat(2,1fr)}
+      .analytics{grid-template-columns:1fr}
+      .donut-wrap{grid-template-columns:1fr}
+    }
+    @media (max-width:760px){
+      .app{margin:0;padding:0}
+      .shell{border-radius:0;min-height:100vh}
+      .topbar{align-items:flex-start;flex-direction:column}
+      nav{width:100%;overflow:auto;justify-content:flex-start}
+      nav button{white-space:nowrap}
+      .right-tools{width:100%;justify-content:space-between}
+      .main{padding:15px}
+      .page-head{grid-template-columns:1fr}
+      .quick-actions{justify-content:flex-start}
+      .cards{grid-template-columns:1fr}
+      .form-grid,.settings-grid{grid-template-columns:1fr}
+      .profile{display:none}
+      .chart-wrap{height:220px}
+    }
+    @media print{
+      body{background:white}
+      .topbar,.quick-actions,.panel-actions,.action-cell,.modal{display:none!important}
+      .app{margin:0;max-width:none}
+      .shell{box-shadow:none;border:0}
+      .main{display:block}
+      .panel,.card{break-inside:avoid;box-shadow:none}
+      .grid-right{margin-top:16px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo">K</div>
+          <div><b>Creative KPI Manager</b><span>Creatives Team performance dashboard • Red theme</span></div>
+        </div>
+        <nav aria-label="Main tabs">
+          <button class="tab active" data-tab="dashboard">Dashboard</button>
+          <button class="tab" data-tab="kpis">KPI List</button>
+          <button class="tab" data-tab="goals">Goals</button>
+          <button class="tab" data-tab="reports">Reports</button>
+          <button class="tab" data-tab="settings">Settings</button>
+        </nav>
+        <div class="right-tools">
+          <button class="icon-btn" title="Print" onclick="window.print()">⎙</button>
+          <button class="icon-btn" title="Export CSV" onclick="exportCSV()">⇩</button>
+          <button class="icon-btn" title="Add Creative KPI" onclick="openModal()">＋</button>
+          <div class="profile">
+            <div class="avatar">E</div>
+            <div><b id="profileName">Ed</b><small>Admin</small></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="main">
+        <section class="page-head">
+          <div>
+            <h1>KPI<br>Management</h1>
+            <p class="subtitle">Track performance ng Creatives Team across Digital Posting, Store Opening, Modern Trade, at Collaterals.</p>
+          </div>
+          <div class="quick-actions">
+            <button class="btn primary" onclick="openModal()">＋ Add Creative KPI</button>
+            <button class="btn" onclick="openGoalModal()">◎ Add Goal</button>
+            <button class="btn" onclick="exportJSON()">Backup JSON</button>
+            <label class="btn" style="cursor:pointer">
+              Import JSON
+              <input type="file" accept="application/json" style="display:none" onchange="importJSON(event)">
+            </label>
+          </div>
+        </section>
+
+        <div class="tab-content active" id="dashboard">
+          <section class="grid-left">
+            <div class="cards">
+              <article class="card">
+                <div class="label">Overall Score</div>
+                <div class="value" id="overallScore">0%</div>
+                <div class="trend" id="scoreTrend">↗ Live</div>
+              </article>
+              <article class="card">
+                <div class="label">Active KPI</div>
+                <div class="value" id="activeKpi">0</div>
+                <div class="trend">● Tracked</div>
+              </article>
+              <article class="card">
+                <div class="label">On Track</div>
+                <div class="value" id="onTrackCount">0</div>
+                <div class="trend">✓ Healthy</div>
+              </article>
+              <article class="card">
+                <div class="label">Needs Attention</div>
+                <div class="value" id="riskCount">0</div>
+                <div class="trend" style="color:#b45f00;background:#fff5db">⚠ Check</div>
+              </article>
+              <article class="card">
+                <div class="label">Customer Satisfaction</div>
+                <div class="value" id="csatScore">0%</div>
+                <div class="trend" id="csatTrend">★ CSAT</div>
+              </article>
+              <article class="card">
+                <div class="label">Total Hours Logged</div>
+                <div class="value" id="totalHoursLogged">0h</div>
+                <div class="trend" id="hoursTrend">⏱ Task time</div>
+              </article>
+            </div>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Performance Analytics</h2>
+                <div class="panel-actions">
+                  <select class="filter" id="chartDept" onchange="renderAll()">
+                    <option value="all">All Workstreams</option>
+                  </select>
+                </div>
+              </div>
+              <div class="analytics">
+                <div class="chart-wrap">
+                  <svg id="lineChart" viewBox="0 0 680 260" preserveAspectRatio="none" role="img" aria-label="KPI chart"></svg>
+                </div>
+                <div class="donut-wrap">
+                  <div class="donut" id="donut"><b id="donutText">0%</b></div>
+                  <div class="legend">
+                    <div class="legend-row"><span><i class="dot"></i>On Track</span><b id="legendGood">0</b></div>
+                    <div class="legend-row"><span><i class="dot yellow"></i>Watchlist</span><b id="legendWatch">0</b></div>
+                    <div class="legend-row"><span><i class="dot red"></i>Behind</span><b id="legendBad">0</b></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Active Creative KPI List</h2>
+                <div class="panel-actions">
+                  <input class="search" id="searchInput" placeholder="Search KPI..." oninput="renderTables()">
+                  <select class="filter" id="deptFilter" onchange="renderTables()">
+                    <option value="all">All Workstreams</option>
+                  </select>
+                </div>
+              </div>
+              <div class="table-wrap" id="tableWrap"></div>
+            </section>
+          </section>
+
+          <aside class="grid-right">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Top Performers</h2>
+                <span class="pill">Current Month</span>
+              </div>
+              <div id="topPerformers"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Reminders</h2>
+                <button class="btn small" onclick="openModal()">Add</button>
+              </div>
+              <div id="reminders"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Goal Progress</h2>
+                <button class="btn small" onclick="openGoalModal()">Add Goal</button>
+              </div>
+              <div class="goals" id="goalPreview"></div>
+            </section>
+          </aside>
+        </div>
+
+        <div class="tab-content" id="kpis">
+          <section class="panel" style="grid-column:1/-1">
+            <div class="panel-head">
+              <h2>All Creative KPI Records</h2>
+              <div class="panel-actions">
+                <input class="search" id="searchInput2" placeholder="Search records..." oninput="document.getElementById('searchInput').value=this.value;renderTables()">
+                <button class="btn primary" onclick="openModal()">＋ Add Creative KPI</button>
+              </div>
+            </div>
+            <div class="table-wrap" id="tableWrap2"></div>
+          </section>
+        </div>
+
+        <div class="tab-content" id="goals">
+          <section class="panel" style="grid-column:1/-1">
+            <div class="panel-head">
+              <h2>Creatives Team Goals</h2>
+              <button class="btn primary" onclick="openGoalModal()">＋ Add Goal</button>
+            </div>
+            <div class="goals" id="goalList"></div>
+          </section>
+        </div>
+
+        <div class="tab-content" id="reports">
+          <section class="panel" style="grid-column:1/-1">
+            <div class="panel-head">
+              <h2>Creatives Team KPI Report</h2>
+              <div class="panel-actions">
+                <button class="btn" onclick="exportCSV()">Export CSV</button>
+                <button class="btn" onclick="window.print()">Print Report</button>
+              </div>
+            </div>
+            <div class="settings-grid" id="reportCards"></div>
+          </section>
+        </div>
+
+        <div class="tab-content" id="settings">
+          <section class="panel" style="grid-column:1/-1">
+            <div class="panel-head">
+              <h2>Settings & Data</h2>
+            </div>
+            <div class="settings-grid">
+              <div class="setting-card">
+                <h3>Profile Name</h3>
+                <p>Palitan yung name sa upper right profile.</p>
+                <input id="ownerName" placeholder="Your name" style="margin-top:12px" oninput="saveSettings()">
+              </div>
+              <div class="setting-card">
+                <h3>Data Backup</h3>
+                <p>Use Backup JSON para madala mo yung data sa ibang phone or PC. Import JSON mo lang ulit.</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+                  <button class="btn" onclick="exportJSON()">Backup JSON</button>
+                  <button class="btn danger" onclick="resetData()">Reset Data</button>
+                </div>
+              </div>
+              <div class="setting-card">
+                <h3>How to Use</h3>
+                <p>1. Add Creative KPI. 2. Input target and actual. 3. System auto-computes progress and status. 4. Export CSV/JSON for reports and backup.</p>
+              </div>
+              <div class="setting-card">
+                <h3>Storage</h3>
+                <p>This works offline and saves using localStorage ng browser. Kapag ibang device, use Backup/Import JSON.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal" id="kpiModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="modalTitle">Add Creative KPI</h2>
+        <button class="close" onclick="closeModal()">×</button>
+      </div>
+      <form id="kpiForm" onsubmit="saveKPI(event)">
+        <input type="hidden" id="editId">
+        <div class="form-grid">
+          <label>KPI / Task / Deliverable
+            <input id="kpiTitle" required placeholder="e.g. FB Post, Store Opening Kit, POSM Deliverable, CSAT">
+          </label>
+          <label>Owner / PIC
+            <input id="owner" required placeholder="e.g. Digital Team or PIC Name">
+          </label>
+          <label>Workstream
+            <input id="workstream" required placeholder="Digital Posting, Store Opening, Modern Trade, Collaterals">
+          </label>
+          <label>Period
+            <input id="period" type="month" required>
+          </label>
+          <label>Target
+            <input id="target" type="number" step="0.01" min="0" required placeholder="100">
+          </label>
+          <label>Actual
+            <input id="actual" type="number" step="0.01" min="0" required placeholder="75">
+          </label>
+          <label>Unit
+            <input id="unit" placeholder="%, ₱, pcs, leads, projects">
+          </label>
+          <label>Due Date
+            <input id="dueDate" type="date">
+          </label>
+          <label>Estimated Hours
+            <input id="estimatedHours" type="number" step="0.25" min="0" placeholder="e.g. 2">
+          </label>
+          <label>Actual Hours Spent
+            <input id="hoursSpent" type="number" step="0.25" min="0" placeholder="e.g. 1.5">
+          </label>
+          <textarea id="notes" placeholder="Notes / action plan"></textarea>
+          <small style="grid-column:1/-1;color:#8a6b6b;line-height:1.45">Tip: use one KPI record per task/deliverable if you want to track individual task hours.</small>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+          <button class="btn primary" type="submit">Save Creative KPI</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="goalModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="goalModalTitle">Add Goal</h2>
+        <button class="close" onclick="closeGoalModal()">×</button>
+      </div>
+      <form id="goalForm" onsubmit="saveGoal(event)">
+        <input type="hidden" id="goalEditId">
+        <div class="form-grid">
+          <label>Goal Title
+            <input id="goalTitle" required placeholder="e.g. Reach 90% team score">
+          </label>
+          <label>Owner / Team
+            <input id="goalOwner" required placeholder="e.g. Sales Team">
+          </label>
+          <label>Target Progress %
+            <input id="goalProgress" type="number" min="0" max="100" required placeholder="65">
+          </label>
+          <label>Deadline
+            <input id="goalDeadline" type="date">
+          </label>
+          <textarea id="goalNotes" placeholder="Goal notes"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn" onclick="closeGoalModal()">Cancel</button>
+          <button class="btn primary" type="submit">Save Goal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "kpiManagerData_v1";
+    const SETTINGS_KEY = "kpiManagerSettings_v1";
+    const GOAL_KEY = "kpiManagerGoals_v1";
+
+    const seedKPIs = [
+      {id: crypto.randomUUID(), title:"Digital Posts Published", owner:"Digital Team", workstream:"Digital Posting", period:"2026-06", target:30, actual:24, unit:"posts", dueDate:"2026-06-30", estimatedHours:36, hoursSpent:31.5, notes:"Complete remaining scheduled social content and uploads."},
+      {id: crypto.randomUUID(), title:"On-Time Posting Rate", owner:"Digital Team", workstream:"Digital Posting", period:"2026-06", target:95, actual:89, unit:"%", dueDate:"2026-06-30", estimatedHours:4, hoursSpent:4.5, notes:"Check scheduling and approval lead time."},
+      {id: crypto.randomUUID(), title:"Store Opening Visuals Completed", owner:"Store Opening Team", workstream:"Store Opening", period:"2026-06", target:12, actual:10, unit:"stores", dueDate:"2026-06-28", estimatedHours:28, hoursSpent:25, notes:"Includes opening kits, signages, and launch materials."},
+      {id: crypto.randomUUID(), title:"Store Opening Kit On-Time Delivery", owner:"Store Opening Team", workstream:"Store Opening", period:"2026-06", target:100, actual:92, unit:"%", dueDate:"2026-06-28", estimatedHours:8, hoursSpent:9.25, notes:"Follow up pending production and installation materials."},
+      {id: crypto.randomUUID(), title:"Modern Trade Deliverables", owner:"Modern Trade Team", workstream:"Modern Trade", period:"2026-06", target:18, actual:14, unit:"deliverables", dueDate:"2026-06-29", estimatedHours:24, hoursSpent:21, notes:"Track shelf talkers, freezer panels, POSM, and display requests."},
+      {id: crypto.randomUUID(), title:"Modern Trade Request Turnaround", owner:"Modern Trade Team", workstream:"Modern Trade", period:"2026-06", target:95, actual:82, unit:"%", dueDate:"2026-06-29", estimatedHours:5, hoursSpent:6, notes:"Prioritize requests with nearest installation dates."},
+      {id: crypto.randomUUID(), title:"Collaterals Completed", owner:"Collaterals Team", workstream:"Collaterals", period:"2026-06", target:40, actual:37, unit:"items", dueDate:"2026-06-30", estimatedHours:42, hoursSpent:39, notes:"Includes print-ready designs and production files."},
+      {id: crypto.randomUUID(), title:"Collateral Approval Rate", owner:"Collaterals Team", workstream:"Collaterals", period:"2026-06", target:90, actual:86, unit:"%", dueDate:"2026-06-30", estimatedHours:6, hoursSpent:5, notes:"Review returned revisions and pending approvals."},
+      {id: crypto.randomUUID(), title:"Internal Customer Satisfaction (CSAT)", owner:"Creative Team", workstream:"Creative Team", period:"2026-06", target:90, actual:92, unit:"%", dueDate:"2026-06-30", estimatedHours:1, hoursSpent:0.5, notes:"Based on feedback from Brand, Sales, Store Operations, and Modern Trade stakeholders."}
+    ];
+
+    const seedGoals = [
+      {id: crypto.randomUUID(), title:"Complete Monthly Digital Content Calendar", owner:"Digital Posting", progress:80, deadline:"2026-06-30", notes:"Ensure approved posts are published on time across platforms."},
+      {id: crypto.randomUUID(), title:"Deliver All Store Opening Materials On Time", owner:"Store Opening", progress:74, deadline:"2026-06-28", notes:"Closing all design, print, and installation requirements."},
+      {id: crypto.randomUUID(), title:"Clear Pending Modern Trade Requests", owner:"Modern Trade", progress:68, deadline:"2026-06-29", notes:"Prioritize displays and store rollout materials."},
+      {id: crypto.randomUUID(), title:"Reach 90% Collateral Completion", owner:"Collaterals", progress:88, deadline:"2026-06-30", notes:"Finalize all approved artworks and print files."},
+      {id: crypto.randomUUID(), title:"Maintain 90% Customer Satisfaction", owner:"Creative Team", progress:92, deadline:"2026-06-30", notes:"Collect feedback from internal clients after completion of creative requests."}
+    ];
+
+    function normalizeKPIs(records){
+      return (records || []).map(k => ({
+        ...k,
+        workstream: k.workstream || k.department || "",
+        estimatedHours: Number(k.estimatedHours || 0),
+        hoursSpent: Number(k.hoursSpent || 0)
+      }));
+    }
+
+    let kpis = normalizeKPIs(JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || seedKPIs);
+    let goals = JSON.parse(localStorage.getItem(GOAL_KEY) || "null") || seedGoals;
+    let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null") || {ownerName:"Ed"};
+
+    function saveStore(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(kpis));
+      localStorage.setItem(GOAL_KEY, JSON.stringify(goals));
+    }
+    function pct(k){
+      if(!Number(k.target)) return 0;
+      return Math.max(0, Math.round((Number(k.actual)/Number(k.target))*100));
+    }
+    function statusOf(value){
+      if(value >= 90) return {text:"On Track", cls:"good", bar:""};
+      if(value >= 70) return {text:"Watchlist", cls:"watch", bar:"yellow"};
+      return {text:"Behind", cls:"bad", bar:"red"};
+    }
+    function moneyFormat(n){
+      return Number(n || 0).toLocaleString("en-PH", {maximumFractionDigits:2});
+    }
+    function formatHours(hours){
+      const value = Number(hours || 0);
+      if(!value) return "—";
+      return `${value % 1 === 0 ? value.toFixed(0) : value.toFixed(2).replace(/0$/, "")}h`;
+    }
+    function initials(name){
+      return (name || "?").split(" ").map(x=>x[0]).join("").slice(0,2).toUpperCase();
+    }
+    function currentFiltered(){
+      const dept = document.getElementById("chartDept")?.value || "all";
+      return dept === "all" ? [...kpis] : kpis.filter(k=>k.workstream === dept);
+    }
+    function renderCards(){
+      const list = currentFiltered();
+      const scores = list.map(pct);
+      const avg = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : 0;
+      const good = scores.filter(s=>s>=90).length;
+      const watch = scores.filter(s=>s>=70 && s<90).length;
+      const bad = scores.filter(s=>s<70).length;
+      document.getElementById("overallScore").textContent = avg + "%";
+      document.getElementById("activeKpi").textContent = list.length;
+      document.getElementById("onTrackCount").textContent = good;
+      document.getElementById("riskCount").textContent = watch + bad;
+
+      const totalHours = list.reduce((sum, k) => sum + Number(k.hoursSpent || 0), 0);
+      const totalEstimatedHours = list.reduce((sum, k) => sum + Number(k.estimatedHours || 0), 0);
+      document.getElementById("totalHoursLogged").textContent = formatHours(totalHours);
+      document.getElementById("hoursTrend").textContent = totalEstimatedHours
+        ? `⏱ ${formatHours(totalEstimatedHours)} estimated`
+        : "⏱ Task time";
+
+      const csatRecords = list.filter(k => /customer satisfaction|csat/i.test(k.title));
+      const csatActual = csatRecords.length
+        ? Math.round(csatRecords.reduce((sum, k) => sum + Number(k.actual || 0), 0) / csatRecords.length)
+        : 0;
+      document.getElementById("csatScore").textContent = csatActual + "%";
+      document.getElementById("csatTrend").textContent = csatActual >= 90 ? "★ Excellent" : csatActual >= 75 ? "★ Good" : "★ Improve";
+
+      document.getElementById("legendGood").textContent = good;
+      document.getElementById("legendWatch").textContent = watch;
+      document.getElementById("legendBad").textContent = bad;
+      document.getElementById("donut").style.setProperty("--p", avg);
+      document.getElementById("donutText").textContent = avg + "%";
+      document.getElementById("scoreTrend").textContent = avg >= 90 ? "↗ Excellent" : avg >= 70 ? "↗ Improving" : "↘ Needs Action";
+    }
+    function renderFilters(){
+      const depts = [...new Set(kpis.map(k=>k.workstream).filter(Boolean))].sort();
+      const filterIds = ["deptFilter","chartDept"];
+      filterIds.forEach(id=>{
+        const el = document.getElementById(id);
+        const current = el.value || "all";
+        el.innerHTML = id === "chartDept" ? '<option value="all">All Workstreams</option>' : '<option value="all">All Workstreams</option>';
+        depts.forEach(d=>{
+          const opt = document.createElement("option");
+          opt.value = d; opt.textContent = d;
+          el.appendChild(opt);
+        });
+        if([...el.options].some(o=>o.value===current)) el.value=current;
+      });
+    }
+    function renderChart(){
+      const svg = document.getElementById("lineChart");
+      const list = currentFiltered();
+      const byPeriod = {};
+      list.forEach(k=>{
+        byPeriod[k.period] ||= [];
+        byPeriod[k.period].push(pct(k));
+      });
+      let data = Object.keys(byPeriod).sort().map(p=>({
+        label:p,
+        value:Math.round(byPeriod[p].reduce((a,b)=>a+b,0)/byPeriod[p].length)
+      }));
+      if(data.length === 1){
+        data = [
+          {label:"Prev", value:Math.max(0,data[0].value-12)},
+          data[0],
+          {label:"Goal", value:90}
+        ];
+      }
+      if(!data.length){
+        svg.innerHTML = "";
+        return;
+      }
+      const W=680,H=260,pad=34;
+      const max=120,min=0;
+      const xStep = data.length > 1 ? (W-pad*2)/(data.length-1) : 0;
+      const pts = data.map((d,i)=>{
+        const x = pad + i*xStep;
+        const y = H-pad - ((d.value-min)/(max-min))*(H-pad*2);
+        return {x,y,...d};
+      });
+      const path = pts.map((p,i)=>`${i?"L":"M"}${p.x},${p.y}`).join(" ");
+      const area = `${path} L ${pts[pts.length-1].x},${H-pad} L ${pts[0].x},${H-pad} Z`;
+      let grid = "";
+      [0,30,60,90,120].forEach(v=>{
+        const y = H-pad - ((v-min)/(max-min))*(H-pad*2);
+        grid += `<line x1="${pad}" y1="${y}" x2="${W-pad}" y2="${y}" stroke="#e7eee9" stroke-width="1"/>
+                 <text x="8" y="${y+4}" font-size="11" fill="#809084">${v}%</text>`;
+      });
+      const circles = pts.map(p=>`
+        <circle cx="${p.x}" cy="${p.y}" r="6" fill="#c9151b" stroke="white" stroke-width="4"/>
+        <text x="${p.x}" y="${H-8}" text-anchor="middle" font-size="11" fill="#6d7d73">${p.label}</text>
+        <text x="${p.x}" y="${p.y-13}" text-anchor="middle" font-size="12" font-weight="800" fill="#17231e">${p.value}%</text>
+      `).join("");
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="fillG" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="#c9151b" stop-opacity=".22"/>
+            <stop offset="100%" stop-color="#c9151b" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        ${grid}
+        <path d="${area}" fill="url(#fillG)"/>
+        <path d="${path}" fill="none" stroke="#c9151b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        ${circles}
+      `;
+    }
+    function kpiTableHTML(list){
+      if(!list.length) return `<div class="empty">Wala pang KPI record. Click <b>Add Creative KPI</b> para magsimula.</div>`;
+      const rows = list.map(k=>{
+        const p = pct(k);
+        const st = statusOf(p);
+        const target = `${k.unit === "₱" ? "₱" : ""}${moneyFormat(k.target)} ${k.unit !== "₱" ? (k.unit||"") : ""}`;
+        const actual = `${k.unit === "₱" ? "₱" : ""}${moneyFormat(k.actual)} ${k.unit !== "₱" ? (k.unit||"") : ""}`;
+        return `
+          <tr>
+            <td><b>${escapeHTML(k.title)}</b><br><small style="color:#6d7d73">${escapeHTML(k.period || "")}</small></td>
+            <td><div class="person"><span class="mini-avatar">${initials(k.owner)}</span>${escapeHTML(k.owner)}</div></td>
+            <td>${escapeHTML(k.workstream)}</td>
+            <td>${target}</td>
+            <td>${actual}</td>
+            <td>${k.estimatedHours ? formatHours(k.estimatedHours) : "—"}</td>
+            <td><b>${k.hoursSpent ? formatHours(k.hoursSpent) : "—"}</b></td>
+            <td>${k.estimatedHours ? (() => {
+              const ratio = Math.round((Number(k.hoursSpent || 0) / Number(k.estimatedHours)) * 100);
+              return `<span class="status ${ratio <= 100 ? "good" : ratio <= 120 ? "watch" : "bad"}">${ratio}%</span>`;
+            })() : "—"}</td>
+            <td>
+              <div style="display:flex;gap:9px;align-items:center">
+                <div class="progress"><div class="bar ${st.bar}" style="width:${Math.min(p,120)}%"></div></div>
+                <b>${p}%</b>
+              </div>
+            </td>
+            <td><span class="status ${st.cls}">${st.text}</span></td>
+            <td>${k.dueDate || "-"}</td>
+            <td class="action-cell">
+              <button onclick="editKPI('${k.id}')">Edit</button>
+              <button onclick="deleteKPI('${k.id}')">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+      return `
+        <table>
+          <thead><tr>
+            <th>KPI / Task</th><th>Owner</th><th>Workstream</th><th>Target</th><th>Actual</th><th>Est. Hrs</th><th>Hours Spent</th><th>Time vs Est.</th><th>Progress</th><th>Status</th><th>Due</th><th>Action</th>
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+    function renderTables(){
+      const q = (document.getElementById("searchInput").value || document.getElementById("searchInput2")?.value || "").toLowerCase();
+      const dept = document.getElementById("deptFilter").value || "all";
+      let list = [...kpis];
+      if(dept !== "all") list = list.filter(k=>k.workstream === dept);
+      if(q) list = list.filter(k=>[k.title,k.owner,k.workstream,k.period,k.notes].join(" ").toLowerCase().includes(q));
+      list.sort((a,b)=>pct(b)-pct(a));
+      document.getElementById("tableWrap").innerHTML = kpiTableHTML(list);
+      document.getElementById("tableWrap2").innerHTML = kpiTableHTML(list);
+    }
+    function renderTop(){
+      const list = [...kpis].sort((a,b)=>pct(b)-pct(a)).slice(0,4);
+      document.getElementById("topPerformers").innerHTML = list.length ? list.map((k,i)=>`
+        <div class="lead-card">
+          <div class="rank">#${i+1}</div>
+          <div><b>${escapeHTML(k.owner)}</b><span>${escapeHTML(k.title)} • ${escapeHTML(k.workstream)}${k.hoursSpent ? ` • ${formatHours(k.hoursSpent)}` : ""}</span></div>
+          <div class="score">${pct(k)}%</div>
+        </div>
+      `).join("") : `<div class="empty">No performers yet.</div>`;
+    }
+    function renderReminders(){
+      const today = new Date();
+      const upcoming = [...kpis]
+        .filter(k=>k.dueDate)
+        .map(k=>({...k, days: Math.ceil((new Date(k.dueDate)-today)/(1000*60*60*24))}))
+        .sort((a,b)=>a.days-b.days)
+        .slice(0,5);
+      document.getElementById("reminders").innerHTML = upcoming.length ? upcoming.map(k=>{
+        const p = pct(k), st=statusOf(p);
+        const due = k.days < 0 ? `${Math.abs(k.days)} days overdue` : k.days === 0 ? "Due today" : `${k.days} days left`;
+        return `<div class="reminder">
+          <div><b>${escapeHTML(k.title)}</b><span>${escapeHTML(k.owner)} • ${due}</span></div>
+          <span class="status ${st.cls}">${p}%</span>
+        </div>`;
+      }).join("") : `<div class="empty">No reminders yet.</div>`;
+    }
+    function renderGoals(){
+      function goalHTML(goal, compact=false){
+        const st = statusOf(goal.progress);
+        return `<div class="goal">
+          <div class="goal-head">
+            <div><h3>${escapeHTML(goal.title)}</h3><small>${escapeHTML(goal.owner)} • ${goal.deadline || "No deadline"}</small></div>
+            <div class="action-cell ${compact ? "hidden" : ""}">
+              <button onclick="editGoal('${goal.id}')">Edit</button>
+              <button onclick="deleteGoal('${goal.id}')">Delete</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <div class="progress" style="flex:1"><div class="bar ${st.bar}" style="width:${goal.progress}%"></div></div>
+            <b>${goal.progress}%</b>
+          </div>
+          ${goal.notes ? `<small style="display:block;margin-top:8px;color:#6d7d73">${escapeHTML(goal.notes)}</small>` : ""}
+        </div>`;
+      }
+      document.getElementById("goalPreview").innerHTML = goals.slice(0,3).map(g=>goalHTML(g,true)).join("") || `<div class="empty">No goals yet.</div>`;
+      document.getElementById("goalList").innerHTML = goals.map(g=>goalHTML(g,false)).join("") || `<div class="empty">No goals yet. Add your first goal.</div>`;
+    }
+    function renderReports(){
+      const depts = [...new Set(kpis.map(k=>k.workstream))];
+      const cards = depts.map(d=>{
+        const list = kpis.filter(k=>k.workstream===d);
+        const avg = list.length ? Math.round(list.map(pct).reduce((a,b)=>a+b,0)/list.length) : 0;
+        const st = statusOf(avg);
+        return `<div class="setting-card">
+          <h3>${escapeHTML(d)}</h3>
+          <p>${list.length} KPI record/s tracked. Average performance is <b>${avg}%</b>. Total logged time: <b>${formatHours(list.reduce((sum, k) => sum + Number(k.hoursSpent || 0), 0))}</b>.</p>
+          <div style="display:flex;gap:10px;align-items:center;margin-top:12px">
+            <div class="progress" style="flex:1"><div class="bar ${st.bar}" style="width:${Math.min(avg,120)}%"></div></div>
+            <span class="status ${st.cls}">${st.text}</span>
+          </div>
+        </div>`;
+      }).join("");
+      document.getElementById("reportCards").innerHTML = cards || `<div class="empty">No report data yet.</div>`;
+    }
+    function renderAll(){
+      renderFilters();
+      renderCards();
+      renderChart();
+      renderTables();
+      renderTop();
+      renderReminders();
+      renderGoals();
+      renderReports();
+      document.getElementById("profileName").textContent = settings.ownerName || "Ed";
+      document.getElementById("ownerName").value = settings.ownerName || "Ed";
+    }
+    function openModal(){
+      document.getElementById("kpiForm").reset();
+      document.getElementById("editId").value = "";
+      document.getElementById("modalTitle").textContent = "Add Creative KPI";
+      const now = new Date();
+      document.getElementById("period").value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
+      document.getElementById("kpiModal").classList.add("show");
+    }
+    function closeModal(){ document.getElementById("kpiModal").classList.remove("show"); }
+    function saveKPI(e){
+      e.preventDefault();
+      const item = {
+        id: document.getElementById("editId").value || crypto.randomUUID(),
+        title: document.getElementById("kpiTitle").value.trim(),
+        owner: document.getElementById("owner").value.trim(),
+        workstream: document.getElementById("workstream").value.trim(),
+        period: document.getElementById("period").value,
+        target: Number(document.getElementById("target").value),
+        actual: Number(document.getElementById("actual").value),
+        unit: document.getElementById("unit").value.trim(),
+        dueDate: document.getElementById("dueDate").value,
+        estimatedHours: Number(document.getElementById("estimatedHours").value || 0),
+        hoursSpent: Number(document.getElementById("hoursSpent").value || 0),
+        notes: document.getElementById("notes").value.trim()
+      };
+      const idx = kpis.findIndex(k=>k.id===item.id);
+      if(idx >= 0) kpis[idx] = item; else kpis.push(item);
+      saveStore(); closeModal(); renderAll();
+    }
+    function editKPI(id){
+      const k = kpis.find(x=>x.id===id);
+      if(!k) return;
+      document.getElementById("modalTitle").textContent = "Edit KPI";
+      document.getElementById("editId").value = k.id;
+      document.getElementById("kpiTitle").value = k.title;
+      document.getElementById("owner").value = k.owner;
+      document.getElementById("workstream").value = k.workstream;
+      document.getElementById("period").value = k.period;
+      document.getElementById("target").value = k.target;
+      document.getElementById("actual").value = k.actual;
+      document.getElementById("unit").value = k.unit;
+      document.getElementById("dueDate").value = k.dueDate;
+      document.getElementById("estimatedHours").value = k.estimatedHours || "";
+      document.getElementById("hoursSpent").value = k.hoursSpent || "";
+      document.getElementById("notes").value = k.notes || "";
+      document.getElementById("kpiModal").classList.add("show");
+    }
+    function deleteKPI(id){
+      if(!confirm("Delete this KPI record?")) return;
+      kpis = kpis.filter(k=>k.id!==id);
+      saveStore(); renderAll();
+    }
+    function openGoalModal(){
+      document.getElementById("goalForm").reset();
+      document.getElementById("goalEditId").value = "";
+      document.getElementById("goalModalTitle").textContent = "Add Goal";
+      document.getElementById("goalModal").classList.add("show");
+    }
+    function closeGoalModal(){ document.getElementById("goalModal").classList.remove("show"); }
+    function saveGoal(e){
+      e.preventDefault();
+      const item = {
+        id: document.getElementById("goalEditId").value || crypto.randomUUID(),
+        title: document.getElementById("goalTitle").value.trim(),
+        owner: document.getElementById("goalOwner").value.trim(),
+        progress: Math.max(0, Math.min(100, Number(document.getElementById("goalProgress").value))),
+        deadline: document.getElementById("goalDeadline").value,
+        notes: document.getElementById("goalNotes").value.trim()
+      };
+      const idx = goals.findIndex(g=>g.id===item.id);
+      if(idx >= 0) goals[idx] = item; else goals.push(item);
+      saveStore(); closeGoalModal(); renderAll();
+    }
+    function editGoal(id){
+      const g = goals.find(x=>x.id===id);
+      if(!g) return;
+      document.getElementById("goalModalTitle").textContent = "Edit Goal";
+      document.getElementById("goalEditId").value = g.id;
+      document.getElementById("goalTitle").value = g.title;
+      document.getElementById("goalOwner").value = g.owner;
+      document.getElementById("goalProgress").value = g.progress;
+      document.getElementById("goalDeadline").value = g.deadline;
+      document.getElementById("goalNotes").value = g.notes || "";
+      document.getElementById("goalModal").classList.add("show");
+    }
+    function deleteGoal(id){
+      if(!confirm("Delete this goal?")) return;
+      goals = goals.filter(g=>g.id!==id);
+      saveStore(); renderAll();
+    }
+    function exportCSV(){
+      const headers = ["KPI / Task / Deliverable","Owner","Workstream","Period","Target","Actual","Unit","Estimated Hours","Hours Spent","Time vs Estimate %","Progress %","Status","Due Date","Notes"];
+      const rows = kpis.map(k=>{
+        const p = pct(k), s = statusOf(p).text;
+        const timeVsEstimate = Number(k.estimatedHours) ? Math.round((Number(k.hoursSpent || 0) / Number(k.estimatedHours)) * 100) : "";
+        return [k.title,k.owner,k.workstream,k.period,k.target,k.actual,k.unit,k.estimatedHours || "",k.hoursSpent || "",timeVsEstimate,p,s,k.dueDate,k.notes];
+      });
+      const csv = [headers,...rows].map(row=>row.map(v=>`"${String(v ?? "").replaceAll('"','""')}"`).join(",")).join("\n");
+      downloadBlob(csv, "kpi-report.csv", "text/csv");
+    }
+    function exportJSON(){
+      const payload = {kpis, goals, settings, exportedAt:new Date().toISOString()};
+      downloadBlob(JSON.stringify(payload,null,2), "kpi-manager-backup.json", "application/json");
+    }
+    function importJSON(event){
+      const file = event.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try{
+          const data = JSON.parse(reader.result);
+          if(Array.isArray(data.kpis)) kpis = normalizeKPIs(data.kpis);
+          if(Array.isArray(data.goals)) goals = data.goals;
+          if(data.settings) settings = data.settings;
+          saveStore();
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+          renderAll();
+          alert("Imported successfully!");
+        }catch(err){
+          alert("Invalid JSON file.");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+    function downloadBlob(content, filename, type){
+      const blob = new Blob([content], {type});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+    function resetData(){
+      if(!confirm("Reset all KPI and goal data?")) return;
+      kpis = [];
+      goals = [];
+      saveStore();
+      renderAll();
+    }
+    function saveSettings(){
+      settings.ownerName = document.getElementById("ownerName").value.trim() || "Ed";
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      renderAll();
+    }
+    function escapeHTML(str){
+      return String(str ?? "").replace(/[&<>"']/g, m => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      }[m]));
+    }
+    document.querySelectorAll(".tab").forEach(btn=>{
+      btn.addEventListener("click",()=>{
+        document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach(c=>c.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+        renderAll();
+      });
+    });
+    document.addEventListener("keydown", e=>{
+      if(e.key === "Escape"){ closeModal(); closeGoalModal(); }
+    });
+    renderAll();
+  </script>
+</body>
+</html>
